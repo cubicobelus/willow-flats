@@ -3114,6 +3114,9 @@ function snapshot(){
 }
 function restore(d){
   if(d.W!==W||d.H!==H) throw new Error("size");
+  // check the whole grid first, so a cut-off file can't leave the board half-loaded
+  const full=a=>Array.isArray(a)&&a.length===W*H;
+  if(!full(d.t)||!full(d.dev)||!full(d.br)||(d.seed&&!full(d.seed))) throw new Error("grid");
   for(let i=0;i<W*H;i++){
     g[i].t=d.t[i]; g[i].dev=d.dev[i]; g[i].bridge=!!d.br[i]; g[i].decay=0; g[i].burning=0;
     if(d.seed) g[i].seed=d.seed[i];
