@@ -305,6 +305,8 @@
   .srow label{font-family:"Barlow Semi Condensed",sans-serif;font-size:13.5px;color:var(--muted)}
   .srow output{font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right;font-weight:600}
   #endGraph{width:100%;height:150px;display:block;background:#0e1920;border-radius:6px;margin-top:6px}
+  .card .credit{margin-top:16px;text-align:center;font-size:11px;letter-spacing:.2em;
+    color:var(--muted);opacity:.55;user-select:none;pointer-events:none}
   .primary{background:var(--accent);border:1px solid var(--accent);color:#101c24;
     border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;font-size:15px}
 </style>
@@ -570,6 +572,7 @@
       <button class="linkbtn" id="introDiff">Customize…</button>
     </div>
     <p style="margin:12px 0 0;font-size:13px">Tip: rest the mouse on a tool, a number or a bar for a short explanation.</p>
+    <div class="credit">A GAME BY CUBICOBELUS</div>
   </div>
 </div>
 
@@ -3670,6 +3673,23 @@ if(storageOk){
   }
 }
 
+})();
+</script>
+<!-- Phone notice: shown on touch-first devices, every visit, nothing stored. -->
+<div id="phoneNotice" class="over" style="z-index:99999">
+  <div class="card" style="max-width:340px;text-align:center">
+    <div class="kicker">Willow Flats</div>
+    <h2 style="margin-bottom:10px">Best on a computer</h2>
+    <p>Willow Flats is made for a mouse and keyboard on a computer screen.</p>
+    <button type="button" class="linkbtn">Play anyway</button>
+  </div>
+</div>
+<script>
+(function () {
+  var n = document.getElementById('phoneNotice');
+  if (!n || !window.matchMedia || !matchMedia('(pointer: coarse)').matches) return;
+  n.style.display = 'flex';
+  n.querySelector('button').addEventListener('click', function () { n.style.display = 'none'; });
 })();
 </script>
 </body>
