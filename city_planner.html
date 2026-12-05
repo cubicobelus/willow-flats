@@ -268,14 +268,7 @@
   #tut .warnrow{align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--accent);font-size:13.5px;line-height:1.4}
   #tut .prog{color:var(--accent);font-size:13.5px;margin-top:6px;font-variant-numeric:tabular-nums;font-weight:600}
 
-  details.dev summary,details.help summary{cursor:pointer;font-family:"Barlow Semi Condensed",sans-serif;font-size:15px}
-  details.dev summary{color:var(--muted)}
-  details.dev[hidden]{display:none}
-  .devrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-  .devrow button{background:var(--ink-3);border:1px solid var(--line);color:var(--text);
-    border-radius:6px;padding:6px 11px;font:inherit;font-size:13.5px;cursor:pointer}
-  .devrow button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
-  .devnote{color:var(--muted);font-size:13px;margin-top:9px;line-height:1.5;font-variant-numeric:tabular-nums}
+  details.help summary{cursor:pointer;font-family:"Barlow Semi Condensed",sans-serif;font-size:15px}
   details.help{margin-top:10px;border:1px solid var(--line);border-radius:7px;background:var(--ink-2);padding:10px 12px}
   details.help ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.6}
   details.help strong{color:var(--text)}
@@ -545,23 +538,6 @@
         Each costs money every month and has a trade-off, and you can run one at a time at first, two from 2,000 residents and three from 4,000.</li>
     </ul>
   </div>
-
-  <details class="panel dev" id="devPanel" hidden>
-    <summary>Dev tools</summary>
-    <div class="devrow">
-      <button id="dCash">Add $100,000</button>
-      <button id="dInf" aria-pressed="false">Unlimited money</button>
-      <button id="dUnlock">Unlock everything</button>
-      <button id="dLand">Own the whole map</button>
-      <button id="dTown">Build a thriving city</button>
-      <button id="dSkip">Skip 2 years</button>
-      <button id="dHappy" aria-pressed="false">Pin happiness at 90</button>
-      <button id="dFire">Start a fire</button>
-      <button id="dCars" aria-pressed="true">Show traffic</button>
-      <button id="dNight" aria-pressed="true">Day/night</button>
-    </div>
-    <div class="devnote" id="devNote"></div>
-  </details>
 </div>
 
 <div class="over" id="intro">
@@ -2874,9 +2850,6 @@ function hud(){
     x.t+'<b>'+x.txt+'</b></div>').join("");
   $("milestones").innerHTML=RANKS.slice(1).map(r=>'<span class="chip'+(pop>=r.pop?" on":"")+'">'+
     r.name+' · '+r.pop.toLocaleString()+'</span>').join("");
-  $("devNote").textContent="streets "+countType(STREET)+" · avenues "+countType(AVENUE)+
-    " · boulevards "+countType(BOULEVARD)+" · dumps "+countType(DUMP)+" · fleet "+fleet.length+
-    " · undo "+undoStack.length+" · next parcel "+money$(parcelCost());
   $("undoBtn").disabled=!undoStack.length;
   drawGraph();
   if(msgTimer>0&&--msgTimer===0) msgEl.classList.remove("alert");
@@ -3377,107 +3350,6 @@ $("fileIn").onchange=e=>{
 $("savesBtn").onclick=openSaves;
 document.querySelectorAll("[data-bond]").forEach(b=>b.onclick=()=>takeLoan(+b.dataset.bond));
 
-// ---------- dev ----------
-$("dCash").onclick=()=>{ money+=100000; hud(); };
-$("dInf").onclick=e=>{ infMoney=!infMoney; e.currentTarget.setAttribute("aria-pressed",infMoney); hud(); };
-$("dUnlock").onclick=()=>{ TOOLS.forEach(t=>unlocked.add(t.id)); buildTools(); say("All buildings unlocked."); };
-$("dLand").onclick=()=>{ owned.fill(1); settle(); say("The whole map is yours."); };
-$("dHappy").onclick=e=>{ pinHappy=!pinHappy; e.currentTarget.setAttribute("aria-pressed",pinHappy); recount(); hud(); };
-$("dCars").onclick=e=>{ showCars=!showCars; e.currentTarget.setAttribute("aria-pressed",showCars); };
-$("dNight").onclick=e=>{ dayNight=!dayNight; e.currentTarget.setAttribute("aria-pressed",dayNight); };
-$("dSkip").onclick=()=>{ for(let i=0;i<96;i++) tick(); say("Two years passed."); };
-$("dFire").onclick=()=>{
-  const pool=[];
-  for(let i=0;i<W*H;i++) if(g[i].dev>0&&isZone(g[i].t)&&!g[i].burning) pool.push(i);
-  if(!pool.length) return say("Nothing built to burn yet.");
-  igniteAt(pool[(Math.random()*pool.length)|0],"Test fire started.");
-};
-$("dTown").onclick=()=>buildTown();
-function buildTown(){
-  owned.fill(1);
-  const x0=2,x1=W-2,y0=1,y1=H-2;
-  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
-    const c=g[idx(x,y)];
-    if(c.t===HIGHWAY) continue;
-    if(c.t!==WATER){ c.t=EMPTY; c.bridge=false; }
-    c.dev=0; c.decay=0; c.burning=0;
-  }
-  // grid every 4 tiles: 3x3 blocks, 8 of every 9 lots touch a road
-  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
-    const c=g[idx(x,y)];
-    if(c.t===HIGHWAY) continue;
-    if((x-x0)%4&&(y-y0)%4) continue;
-    if(c.t===WATER) c.bridge=true;
-    const major=((x-x0)%16===0)||((y-y0)%16===0);
-    const mid=((x-x0)%8===0)||((y-y0)%8===0);
-    c.t=major?BOULEVARD:mid?AVENUE:STREET;
-  }
-  for(let x=2;x<=8;x++) if(g[idx(x,RAMP_Y)].t!==HIGHWAY) g[idx(x,RAMP_Y)].t=BOULEVARD;
-  // every lot that touches a road
-  const lots=[];
-  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
-    const c=g[idx(x,y)];
-    if(c.t!==EMPTY) continue;
-    for(const [nx,ny] of N4(x,y))
-      if(inb(nx,ny)&&isTier(g[idx(nx,ny)].t)){ lots.push({x,y,i:idx(x,y)}); break; }
-  }
-  // reserve infrastructure first, then split what is left — converting zones afterwards
-  // is what used to wreck the ratio
-  const taken=new Set();
-  function lattice(type,sp){
-    let n=0;
-    for(let cy=y0+sp/2;cy<=y1;cy+=sp) for(let cxp=x0+sp/2;cxp<=x1;cxp+=sp){
-      let best=null,bd=1e9;
-      for(const s2 of lots){
-        if(taken.has(s2.i)) continue;
-        const d=Math.hypot(s2.x-cxp,s2.y-cy);
-        if(d<bd){ bd=d; best=s2; }
-      }
-      if(best){ g[best.i].t=type; g[best.i].dev=0; taken.add(best.i); n++; }
-    }
-    return n;
-  }
-  const nFire=lattice(FIRE,8),nPol=lattice(POLICE,9),nCli=lattice(CLINIC,10),
-        nSch=lattice(SCHOOL,11),nBus=lattice(BUS,6),nPark=lattice(PARK,5);
-  const svcTiles=nFire+nPol+nCli+nSch;
-  // how many utilities will the leftover lots need? solve it before placing anything
-  let plants=0,towers=0,incins=0;
-  for(let iter=0;iter<6;iter++){
-    const zoneLots=lots.length-taken.size-(plants+towers+incins);
-    const pu=zoneLots*9+svcTiles*5+nBus+incins*8+5;
-    plants=Math.ceil(pu*1.12/COAL_CAP);
-    towers=Math.ceil(zoneLots*6*1.12/PUMP_CAP);
-    incins=Math.ceil(zoneLots*6*1.12/INCIN_CAP);
-  }
-  const area=(x1-x0)*(y1-y0);
-  lattice(POWER,Math.max(5,Math.floor(Math.sqrt(area/Math.max(1,plants)))));
-  lattice(PUMP, Math.max(5,Math.floor(Math.sqrt(area/Math.max(1,towers)))));
-  lattice(INCIN,Math.max(6,Math.floor(Math.sqrt(area/Math.max(1,incins)))));
-  // 60.4 / 20.4 / 19.2 is the mix where all three demand bars sit near zero
-  const zone=lots.filter(s=>!taken.has(s.i));
-  const nInd=Math.round(zone.length*0.192),nCom=Math.round(zone.length*0.204);
-  const far=zone.slice().sort((a,b)=>(b.y*2+b.x)-(a.y*2+a.x));
-  const ind=new Set(far.slice(0,nInd).map(s=>s.i));
-  const midY=(y0+y1)/2;
-  const com=new Set(zone.filter(s=>!ind.has(s.i))
-    .sort((a,b)=>Math.abs(a.y-midY)-Math.abs(b.y-midY))
-    .slice(0,nCom).map(s=>s.i));
-  for(const s of zone){
-    const c=g[s.i];
-    c.t=ind.has(s.i)?IND:com.has(s.i)?COM:RES;
-    c.dev=3;
-  }
-  // the tower goes somewhere central
-  const centre=zone.filter(s=>g[s.i].t===RES)
-    .sort((a,b)=>Math.hypot(a.x-(x0+x1)/2,a.y-midY)-Math.hypot(b.x-(x0+x1)/2,b.y-midY))[0];
-  if(centre){ g[centre.i].t=LANDMARK; g[centre.i].dev=0; taken.add(centre.i); }
-  TOOLS.forEach(t=>unlocked.add(t.id));
-  buildTools(); money=Math.max(money,400000); settle();
-  say("Sample city: "+pop.toLocaleString()+" residents · "+(jobsC+jobsI).toLocaleString()+
-      " jobs · power "+powUse+"/"+powCap+" · water "+watUse+"/"+watCap+" · waste "+garUse+"/"+garCap+
-      " · fire "+Math.round(cover.fire*100)+"% · land value "+Math.round(avgLand));
-}
-
 // ---------- input ----------
 function tileFrom(e){
   const r=cv.getBoundingClientRect();
@@ -3707,7 +3579,6 @@ addEventListener("keydown",e=>{
   if(e.key==="ArrowRight"){ cam.x+=step; e.preventDefault(); return; }
   if(e.key==="ArrowUp"){ cam.y-=step; e.preventDefault(); return; }
   if(e.key==="ArrowDown"){ cam.y+=step; e.preventDefault(); return; }
-  if(e.key==="`"){ e.preventDefault(); const dp=$("devPanel"); dp.hidden=!dp.hidden; if(dp.hidden) dp.open=false; else dp.scrollIntoView({block:"nearest"}); return; }
   if(e.key==="?"){ e.preventDefault(); openKeys(); return; }
   const t=TOOLS.find(t=>t.key===e.key.toUpperCase());
   if(t&&(t.unlock===0||unlocked.has(t.id))){ selectTool(t); e.preventDefault(); return; }
