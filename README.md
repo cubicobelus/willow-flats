@@ -5,7 +5,7 @@ zone it for homes, shops and factories, and grow a settlement into a metropolis 
 treasury in the black and your residents happy. Plain HTML, CSS and JavaScript in a single file,
 no build step.
 
-![Willow Flats: a new river valley map with the city planner tools.](preview.jpg)
+![Willow Flats: a grown river valley city of homes, shops and factories.](preview.jpg)
 
 ## Play
 
