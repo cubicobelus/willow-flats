@@ -9,10 +9,10 @@ no build step.
 
 ## Play
 
-**[▶ Play in your browser](https://cubicobelus.github.io/willow-flats/city_planner.html)**: nothing to download or install.
+**[▶ Play in your browser](https://cubicobelus.github.io/willow-flats/)**: nothing to download or install.
 Press **Walk me through it** on the intro screen (or press **Help** at the top any time to get back to it) for a short guided start.
 
-To run it offline, download `city_planner.html` and open it. (Fonts load from Google Fonts, so
+To run it offline, download `index.html` and open it. (Fonts load from Google Fonts, so
 it looks best with an internet connection.)
 
 ## How it works

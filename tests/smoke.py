@@ -8,7 +8,7 @@ Passing prints "smoke: all N checks passed" and exits 0.
 import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
-PAGES = ["city_planner.html"]
+PAGES = ["index.html"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZES = {"desktop": dict(viewport={"width": 1280, "height": 720}),
          "phone": dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)}
@@ -71,12 +71,15 @@ def main():
                 for msg in screen_checks(page, size):
                     failures.append(f"{page_name} ({size}): {msg}")
                 ctx.close()
-        # ?phone forces the phone card on a computer (no touch, mouse present)
+        # ?phone forces the phone card on a computer (no touch, mouse present); this also goes through the old
+        # address, city_planner.html, which must forward to the game and keep the ?phone
         ctx = browser.new_context(viewport={"width": 1280, "height": 720})
         page = ctx.new_page()
         checks += 1
         page.goto(base + "city_planner.html?phone", wait_until="load")
         page.wait_for_timeout(800)
+        if not page.url.endswith("/?phone"):
+            failures.append(f"city_planner.html does not forward to the game (ended at {page.url})")
         if not page.locator("#phoneScreen").is_visible() or page.locator("#intro").is_visible():
             failures.append("?phone does not force the phone card on a computer")
         ctx.close()
